@@ -5,18 +5,13 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
-    <!-- Opt-in only (System › Voice › Contact names): display names bias speech recognition. -->
-    <uses-permission android:name="android.permission.READ_CONTACTS" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
-    <!-- In-app updater (update/): installs verified releases of Fitz itself via PackageInstaller. -->
-    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <queries>
         <intent>
@@ -156,13 +151,7 @@
         <receiver
             android:name=".background.NotificationActionReceiver"
             android:exported="false" />
-        <!-- Updater: invisible install driver + PackageInstaller status / notification actions. -->
-        <activity
-            android:name=".update.UpdateInstallActivity"
-            android:excludeFromRecents="true"
-            android:exported="false"
-            android:taskAffinity=""
-            android:theme="@style/Theme.Fitz.Translucent" />
+        <!-- Updater: notification "Skip this version" action. -->
         <receiver
             android:name=".update.UpdateReceiver"
             android:exported="false" />

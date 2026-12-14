@@ -154,12 +154,13 @@ object Health {
         PermissionActivity.request(ctx, arrayOf(Manifest.permission.RECORD_AUDIO)) { ok -> if (!ok) ctx.tryStart(appDetails(ctx)); after(ok) }
     }
 
-    @android.annotation.SuppressLint("BatteryLife")
+    /**
+     * Opens the system battery-optimisation list (no permission needed, unlike the direct "allow?" dialog that
+     * requires REQUEST_IGNORE_BATTERY_OPTIMIZATIONS); falls back to Fitz's App info › Battery.
+     */
     fun requestBattery(ctx: Context) {
-        ctx.tryStart(
-            Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:${ctx.packageName}")),
-            Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS),
-        )
+        val opened = ctx.tryStart(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS), appDetails(ctx))
+        if (opened) android.widget.Toast.makeText(ctx, "Find Fitz (show all apps) and set it to “Don't optimise” / “Unrestricted”", android.widget.Toast.LENGTH_LONG).show()
     }
 }
 

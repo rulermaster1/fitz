@@ -45,7 +45,6 @@ fun sourceLabel(s: VocabSource) = when (s) {
     VocabSource.USER -> "you"
     VocabSource.LEARNED -> "learned"
     VocabSource.MEMORY -> "memory"
-    VocabSource.CONTACT -> "contacts"
     VocabSource.MESSAGES -> "your messages"
     VocabSource.APP -> "apps"
 }
@@ -82,8 +81,8 @@ fun VocabularyPane() {
                 }
             }
         }
-        val groups = listOf(VocabSource.MEMORY, VocabSource.CONTACT, VocabSource.MESSAGES, VocabSource.APP)
-        SettingsGroup("Learned automatically", footer = "Mined on this phone from memories, apps Fitz uses, opted-in contacts and your own messages (only the words are kept). Tap one to pin, teach or remove it.") {
+        val groups = listOf(VocabSource.MEMORY, VocabSource.MESSAGES, VocabSource.APP)
+        SettingsGroup("Learned automatically", footer = "Mined on this phone from memories, apps Fitz uses and your own messages (only the words are kept). Tap one to pin, teach or remove it.") {
             if (auto.isEmpty()) Text("Nothing yet", style = FitzType.body, color = c.textMuted, modifier = Modifier.padding(16.dp))
             var first = true
             groups.forEach { src ->

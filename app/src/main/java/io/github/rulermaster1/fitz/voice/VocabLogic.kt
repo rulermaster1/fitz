@@ -8,7 +8,7 @@ import kotlinx.serialization.Serializable
  */
 
 @Serializable
-enum class VocabSource { USER, LEARNED, MEMORY, CONTACT, MESSAGES, APP }
+enum class VocabSource { USER, LEARNED, MEMORY, MESSAGES, APP }
 
 /** One term the recogniser should know. [soundsLike] = how recognisers tend to mishear it. */
 data class VocabTerm(

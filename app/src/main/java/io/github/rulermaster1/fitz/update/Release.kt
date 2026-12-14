@@ -18,8 +18,11 @@ import kotlinx.serialization.json.Json
  *     name (plain `sha256sum` output: `<hex>  fitz-<versionName>.apk`).
  * - **Body:** the changelog in Markdown, shown in Hub › System › Updates and in the "What's new" sheet.
  *
- * An update is refused when the checksum asset is missing or does not match, or when the APK's signing certificate,
- * package name or versionCode don't check out (see [ApkVerifier]).
+ * The APK is downloaded by the system DownloadManager to the public Downloads folder as `fitz-<versionName>.apk`
+ * (see [SystemDownloads]); Fitz never installs it itself (no REQUEST_INSTALL_PACKAGES). A download is deleted and never
+ * offered when the checksum asset is missing or does not match, or when the APK's signing certificate, package name or
+ * versionCode don't check out (see [ApkVerifier]). Once verified, the user opens it from Downloads and Android's
+ * installer does the update.
  */
 @Serializable
 data class GhAsset(
@@ -62,6 +65,8 @@ object Releases {
 
     fun apkName(version: String) = "fitz-$version.apk"
     fun shaName(version: String) = "fitz-$version.apk.sha256"
+    /** Title of the system download (DownloadManager notification and the Downloads app). */
+    fun downloadTitle(version: String) = "Fitz $version update"
 
     fun parseOne(text: String): GhRelease = json.decodeFromString(GhRelease.serializer(), text)
     fun parseList(text: String): List<GhRelease> = json.decodeFromString(ListSerializer(GhRelease.serializer()), text)

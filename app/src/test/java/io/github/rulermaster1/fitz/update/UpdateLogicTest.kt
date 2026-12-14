@@ -1,5 +1,6 @@
 package io.github.rulermaster1.fitz.update
 
+import android.app.DownloadManager
 import kotlinx.coroutines.runBlocking
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -86,6 +87,13 @@ class ReleaseResolveTest {
         assertFalse(r.prerelease)
     }
 
+    @Test fun downloadNamesFollowConvention() {
+        val r = Releases.resolve(Releases.parseOne(release("v0.9.1")))!!
+        assertEquals(Releases.apkName(r.version), r.apkName) // DownloadManager saves Downloads/fitz-0.9.1.apk
+        assertEquals("fitz-0.9.1.apk.sha256", Releases.shaName(r.version))
+        assertEquals("Fitz 0.9.1 update", Releases.downloadTitle(r.version))
+    }
+
     @Test fun missingShaIsFlagged() = assertNull(Releases.resolve(Releases.parseOne(release("v0.9.1", withSha = false)))!!.shaUrl)
 
     @Test fun pickBestRespectsPrereleaseToggle() {
@@ -144,5 +152,24 @@ class UpdateCheckerTest {
         try { c.check(false); fail() } catch (e: RateLimitedException) { assertEquals(reset * 1000, e.until) }
         try { c.check(false); fail() } catch (_: RateLimitedException) {}
         assertEquals(1, calls) // second check didn't hit the network
+    }
+}
+
+class SystemDownloadsTextTest {
+    @Test fun failureReasons() {
+        assertEquals("Not enough storage for the download", SystemDownloads.failureText(DownloadManager.ERROR_INSUFFICIENT_SPACE))
+        assertEquals("The download failed (HTTP 404)", SystemDownloads.failureText(404))
+        assertEquals("The download failed (network error)", SystemDownloads.failureText(DownloadManager.ERROR_HTTP_DATA_ERROR))
+        assertEquals("The download failed", SystemDownloads.failureText(DownloadManager.ERROR_UNKNOWN))
+    }
+
+    @Test fun pausedReasons() {
+        assertEquals("Waiting for Wi-Fi", SystemDownloads.pausedText(DownloadManager.PAUSED_QUEUED_FOR_WIFI))
+        assertEquals("Waiting for a connection", SystemDownloads.pausedText(DownloadManager.PAUSED_WAITING_FOR_NETWORK))
+        assertEquals("Paused", SystemDownloads.pausedText(DownloadManager.PAUSED_UNKNOWN))
+    }
+
+    @Test fun sha256OfStreamMatchesKnownDigest() {
+        assertEquals("9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08", UpdateDownloader.sha256("test".byteInputStream()))
     }
 }

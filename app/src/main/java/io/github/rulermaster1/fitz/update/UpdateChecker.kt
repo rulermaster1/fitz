@@ -33,10 +33,17 @@ class UpdateStore(ctx: Context) : CheckCache {
     var release: ReleaseInfo?
         get() = p.getString("release", null)?.let { runCatching { Releases.json.decodeFromString(ReleaseInfo.serializer(), it) }.getOrNull() }
         set(v) = p.edit { if (v == null) remove("release") else putString("release", Releases.json.encodeToString(ReleaseInfo.serializer(), v)) }
-    /** Version whose APK sits fully downloaded and verified in the updates dir. */
+    /** Version whose APK sits fully downloaded and verified in Downloads (DownloadManager entry [downloadId]). */
     var readyVersion: String?
         get() = p.getString("readyVersion", null)
         set(v) = p.edit { putString("readyVersion", v) }
+    /** DownloadManager id of the release APK being / already downloaded (-1 = none), and its version. */
+    var downloadId: Long
+        get() = p.getLong("downloadId", -1)
+        set(v) = p.edit { putLong("downloadId", v) }
+    var downloadVersion: String?
+        get() = p.getString("downloadVersion", null)
+        set(v) = p.edit { putString("downloadVersion", v) }
     var lastRunVersionCode: Int
         get() = p.getInt("lastRunVersionCode", 0)
         set(v) = p.edit { putInt("lastRunVersionCode", v) }

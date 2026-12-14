@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.9.1
+
+- Fewer permissions so Google Play Protect is less likely to block installs: removed the app-install permission and
+  the contacts permission.
+- Updates now download to your Downloads folder and are verified (checksum and signature) before you install them
+  from there.
+- Speech-to-text no longer reads contacts; names are still learned from your memories and chats.
+- README: install routes for when Play Protect blocks the APK (adb, pausing scanning, Obtainium).
+
 ## 0.9.0 — first public release
 
 - Agent that sees and uses your apps through the accessibility service, with a visible plan, status pill, live task

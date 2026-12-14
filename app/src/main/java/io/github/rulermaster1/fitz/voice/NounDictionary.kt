@@ -1,10 +1,8 @@
 package io.github.rulermaster1.fitz.voice
 
-import android.Manifest
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.provider.ContactsContract
 import io.github.rulermaster1.fitz.core.Graph
 import io.github.rulermaster1.fitz.data.AppJson
 import io.github.rulermaster1.fitz.data.Conversation
@@ -46,7 +44,7 @@ data class SttContext(val appPackage: String? = null, val appLabel: String? = nu
 
 /**
  * The personal noun dictionary behind STT: user/learned entries, plus terms mined automatically and cheaply from
- * memories, launcher apps (boosted by apps Fitz touched), opt-in contacts and the user's own chat messages
+ * memories, launcher apps (boosted by apps Fitz touched) and the user's own chat messages
  * (frequency × recency). Mining is incremental and debounced; no model calls.
  */
 object NounDictionary {
@@ -59,8 +57,6 @@ object NounDictionary {
 
     @Volatile private var apps: List<Pair<String, String>> = emptyList() // pkg to label
     @Volatile private var appsAt = 0L
-    @Volatile private var contacts: List<String> = emptyList()
-    @Volatile private var contactsAt = 0L
     @Volatile private var lastMine = 0L
     private val _version = MutableStateFlow(0)
     /** Bumps whenever the automatic dictionary changes (UI refresh). */
@@ -90,7 +86,6 @@ object NounDictionary {
             lastMine = now()
             runCatching { mineMessages() }
             runCatching { loadApps(Graph.app, force) }
-            runCatching { loadContacts(Graph.app, force) }
             _version.value++
         }
     }
@@ -146,25 +141,6 @@ object NounDictionary {
         appsAt = now()
     }
 
-    fun contactsAllowed(ctx: Context = Graph.app) =
-        Graph.settings.value.sttUseContacts && ctx.checkSelfPermission(Manifest.permission.READ_CONTACTS) == PackageManager.PERMISSION_GRANTED
-
-    /** Display names only (never numbers); starred first; capped. */
-    private fun loadContacts(ctx: Context, force: Boolean) {
-        if (!contactsAllowed(ctx)) { contacts = emptyList(); return }
-        if (!force && contacts.isNotEmpty() && now() - contactsAt < 30 * 60_000) return
-        val out = ArrayList<String>()
-        ctx.contentResolver.query(
-            ContactsContract.Contacts.CONTENT_URI,
-            arrayOf(ContactsContract.Contacts.DISPLAY_NAME_PRIMARY, ContactsContract.Contacts.STARRED),
-            null, null, "${ContactsContract.Contacts.STARRED} DESC",
-        )?.use { c ->
-            while (c.moveToNext() && out.size < 400) c.getString(0)?.trim()?.takeIf { it.length >= 2 && it.any { ch -> ch.isLetter() } }?.let { out += it }
-        }
-        contacts = out.distinct()
-        contactsAt = now()
-    }
-
     private fun memoryTerms(): List<Pair<String, Long>> {
         val out = ArrayList<Pair<String, Long>>()
         for (m in Graph.memories.all) {
@@ -189,7 +165,7 @@ object NounDictionary {
     /** One automatic term for the Vocabulary screen. */
     data class AutoTerm(val text: String, val source: VocabSource, val score: Double, val pinned: Boolean)
 
-    /** Automatic terms (memory / app / contact / your messages), ranked, hidden ones excluded. */
+    /** Automatic terms (memory / app / your messages), ranked, hidden ones excluded. */
     fun autoTerms(ctx: SttContext? = null): List<AutoTerm> {
         val data = store.value
         val hidden = data.hidden.toHashSet()
@@ -206,7 +182,6 @@ object NounDictionary {
                 else -> old.copy(score = old.score + s * 0.2)
             }
         }
-        contacts.forEachIndexed { i, n -> add(n, VocabSource.CONTACT, 8.0 - i * 0.01) }
         memoryTerms().forEach { (t, at) -> add(t, VocabSource.MEMORY, 10.0 * (0.3 + recency(at))) }
         index.value.stats.values.filterNot { Phonetics.isCommon(it.term) }.forEach { s ->
             val r = rank(s)
@@ -224,7 +199,7 @@ object NounDictionary {
 
     /**
      * All terms for one recognition, in priority order: your words and learned corrections first, then pinned,
-     * the app on screen, contacts / memory names / your messages, then app names.
+     * the app on screen, memory names / your messages, then app names.
      */
     fun terms(ctx: SttContext? = null, max: Int = 400): List<VocabTerm> {
         val data = store.value

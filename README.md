@@ -55,8 +55,15 @@ sees what's on screen and uses your apps for you — while you watch every tap.
 
 1. Download `fitz-<version>.apk` from [Releases](https://github.com/rulermaster1/fitz/releases/latest) and open it.
    Android will ask you to allow installs from your browser or file manager.
-2. Play Protect may warn that the app can access sensitive data — it can: that's the accessibility service Fitz needs
-   to see and use your apps. Tap **More details → Install anyway**.
+2. **Google Play Protect** flags apps that use an accessibility service, because that service can read the screen —
+   which is exactly what Fitz needs to see and use your apps. Depending on your phone and region you'll see either:
+   - a warning: tap **More details → Install anyway**, or
+   - a hard block ("App blocked to protect your device", only an OK button). Install another way:
+     - **From a computer:** enable USB debugging, then `adb install fitz-<version>.apk`.
+     - **Pause scanning:** Play Store → your profile → Play Protect → ⚙ → turn off *Scan apps with Play Protect*,
+       install the APK, then turn scanning back on.
+     - **[Obtainium](https://github.com/ImranR98/Obtainium):** add `https://github.com/rulermaster1/fitz` as an app
+       source; it installs releases and keeps Fitz updated.
 3. Open Fitz and follow setup: paste an API key, enable the accessibility service, and set Fitz as your default
    digital assistant so a long-press of the side key summons it.
    - Android 13+ may grey out the accessibility toggle ("Restricted setting"). Go to **Settings › Apps › Fitz ›
@@ -64,8 +71,12 @@ sees what's on screen and uses your apps for you — while you watch every tap.
    - Samsung: Settings › Advanced features › Side button › Press and hold › Digital assistant.
    - Pixel: Settings › System › Gestures › Press and hold power button › Digital assistant.
 
-Fitz checks this repository for updates and offers to install new releases. Updates are only installed if they are
-signed with the same key as the app you have.
+Fitz checks this repository for new releases, downloads the update to your Downloads folder and verifies its checksum
+and signature (it must be signed with the same key as the app you have). Then open it from Downloads to install —
+Fitz doesn't ask for permission to install apps itself.
+
+Fitz asks for as few permissions as possible: no SMS, call log, contacts, location, storage or app-install
+permissions.
 
 **Why not Google Play?** Play policy prohibits using the Accessibility API to autonomously plan and carry out
 actions, which is exactly what Fitz does. Fitz is distributed here instead.

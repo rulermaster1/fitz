@@ -40,7 +40,7 @@ import io.github.rulermaster1.fitz.update.Updates
 import io.github.rulermaster1.fitz.update.WhatsNew
 import androidx.compose.ui.graphics.Brush
 
-/** Hub › System › Updates: version, status, changelog preview, Check now / Download / Install, and the toggles. */
+/** Hub › System › Updates: version, status, changelog preview, Check now / Download / Open Downloads, and the toggles. */
 @Composable
 fun UpdatesSection() {
     val c = Fitz.colors
@@ -58,21 +58,21 @@ fun UpdatesSection() {
         UpdatePhase.UP_TO_DATE -> if (ui.noReleases) "Up to date — no releases yet" else "Up to date"
         UpdatePhase.AVAILABLE -> "Fitz ${r?.version} is available" + if (skipped) " · skipped" else ""
         UpdatePhase.DOWNLOADING -> "Downloading Fitz ${r?.version}…"
-        UpdatePhase.READY -> "Fitz ${r?.version} is ready to install"
-        UpdatePhase.INSTALLING -> "Installing Fitz ${r?.version}…"
+        UpdatePhase.VERIFYING -> "Checking Fitz ${r?.version}…"
+        UpdatePhase.READY -> Updates.readyText(r?.version.orEmpty())
         UpdatePhase.ERROR -> if (r != null) "Fitz ${r.version} couldn't be prepared" else "Couldn't check for updates"
     }
     val checked = if (ui.lastCheckedAt > 0) " · checked ${Fmt.ago(ui.lastCheckedAt)}" else ""
 
-    SettingsGroup("Updates", footer = "From github.com/${BuildConfig.GITHUB_REPO}. Every update is checked against its published checksum and Fitz's own signing key before it installs.") {
+    SettingsGroup("Updates", footer = "From github.com/${BuildConfig.GITHUB_REPO}. Downloads land in your Downloads folder and are checked against the published checksum and Fitz's own signing key; anything that fails is deleted. Android's installer does the update when you open the file.") {
         SettingRow("Fitz ${BuildConfig.VERSION_NAME}", subtitle = status + checked) {
-            FitzButton("Check now", style = ButtonStyle.SOFT, loading = checking, enabled = ui.phase != UpdatePhase.DOWNLOADING && ui.phase != UpdatePhase.INSTALLING,
+            FitzButton("Check now", style = ButtonStyle.SOFT, loading = checking, enabled = ui.phase != UpdatePhase.DOWNLOADING && ui.phase != UpdatePhase.VERIFYING,
                 onClick = { Updates.checkNowAsync() })
         }
         ui.message?.let { msg ->
             Text(msg, style = FitzType.label, color = if (ui.phase == UpdatePhase.ERROR) c.bad else c.textSecondary, modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 10.dp))
         }
-        if (r != null && ui.phase in setOf(UpdatePhase.AVAILABLE, UpdatePhase.DOWNLOADING, UpdatePhase.READY, UpdatePhase.INSTALLING, UpdatePhase.ERROR)) {
+        if (r != null && ui.phase in setOf(UpdatePhase.AVAILABLE, UpdatePhase.DOWNLOADING, UpdatePhase.VERIFYING, UpdatePhase.READY, UpdatePhase.ERROR)) {
             RowDivider()
             Column(Modifier.padding(16.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -97,14 +97,17 @@ fun UpdatesSection() {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(if (ui.total > 0) "${Fmt.bytes(ui.downloaded)} of ${Fmt.bytes(ui.total)}" else Fmt.bytes(ui.downloaded),
                                 style = FitzType.mono, color = c.textSecondary, modifier = Modifier.weight(1f))
-                            FitzButton("Pause", style = ButtonStyle.GHOST, onClick = { Updates.cancelDownload() })
+                            FitzButton("Cancel", style = ButtonStyle.GHOST, onClick = { Updates.cancelDownload() })
                         }
                     }
-                    UpdatePhase.READY -> Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        FitzButton("Install", style = ButtonStyle.SPECTRUM, onClick = { Updates.install(ctx) })
+                    UpdatePhase.VERIFYING -> FitzButton("Checking…", style = ButtonStyle.SPECTRUM, loading = true, onClick = {})
+                    UpdatePhase.READY -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            FitzButton("Open Downloads", style = ButtonStyle.SPECTRUM, onClick = { Updates.openDownloads(ctx) })
+                            FitzButton("Open release page", style = ButtonStyle.GHOST, onClick = { Updates.openReleasePage(ctx, r) })
+                        }
                         if (!skipped) FitzButton("Skip this version", style = ButtonStyle.GHOST, onClick = { Updates.skip(r.version) })
                     }
-                    UpdatePhase.INSTALLING -> FitzButton("Installing…", style = ButtonStyle.SPECTRUM, loading = true, onClick = {})
                     else -> Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         FitzButton(if (ui.phase == UpdatePhase.ERROR) "Try again" else "Download", style = ButtonStyle.SPECTRUM, enabled = r.shaUrl != null,
                             onClick = { Updates.startDownload(fromUser = true) })
@@ -118,7 +121,7 @@ fun UpdatesSection() {
             subtitle = "Daily, and when Fitz starts (at most every 12 h)")
         RowDivider()
         SwitchRow("Download automatically", settings.autoDownloadUpdates, { v -> Graph.settings.update { it.copy(autoDownloadUpdates = v) } },
-            subtitle = "On Wi-Fi only; you still tap Install")
+            subtitle = "On Wi-Fi only; you still open it from Downloads to install")
         RowDivider()
         SwitchRow("Include pre-releases", settings.includePrereleases, { v ->
             Graph.settings.update { it.copy(includePrereleases = v) }

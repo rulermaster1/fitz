@@ -94,8 +94,6 @@ data class Settings(
     val sttLocale: String = "en-US",
     /** Cloud transcription model override (null = engine default). */
     val sttModel: String? = null,
-    /** Opt-in: contact display names join the vocabulary (needs READ_CONTACTS). */
-    val sttUseContacts: Boolean = false,
     /** Mine proper nouns from your own chat messages for the vocabulary. */
     val sttLearnFromChats: Boolean = true,
     /** Fast-model cleanup of every transcript (misheard names, casing, punctuation). */

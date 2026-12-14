@@ -13,8 +13,8 @@ android {
         applicationId = "io.github.rulermaster1.fitz"
         minSdk = 30
         targetSdk = 36
-        versionCode = 9
-        versionName = "0.9.0"
+        versionCode = 10
+        versionName = "0.9.1"
         // Public repository: used by the in-app updater (releases) and the bug reporter (issues).
         buildConfigField("String", "GITHUB_REPO", "\"rulermaster1/fitz\"")
     }

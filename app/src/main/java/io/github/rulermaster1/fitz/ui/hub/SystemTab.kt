@@ -456,15 +456,7 @@ private fun VoiceSection() {
                 onClick = { bubbles.show { close -> CleanupModelPicker(close) } })
         }
         RowDivider()
-        SettingRow("Vocabulary", subtitle = "${vocab.entries.size} ${if (vocab.entries.size == 1) "word" else "words"} of yours, plus apps, contacts and memories", onClick = { bubbles.snackbar("Open Mind › Vocabulary") })
-        RowDivider()
-        SwitchRow("Contact names", settings.sttUseContacts, { v ->
-            if (!v) Graph.settings.update { it.copy(sttUseContacts = false) }
-            else io.github.rulermaster1.fitz.ui.PermissionActivity.request(ctx, arrayOf(android.Manifest.permission.READ_CONTACTS)) { ok ->
-                if (ok) { Graph.settings.update { it.copy(sttUseContacts = true) }; Graph.scope.launch { io.github.rulermaster1.fitz.voice.NounDictionary.refresh(force = true) } }
-                else bubbles.snackbar("Contacts not allowed")
-            }
-        }, subtitle = "Names only, never numbers; stays on this phone except as recognition hints")
+        SettingRow("Vocabulary", subtitle = "${vocab.entries.size} ${if (vocab.entries.size == 1) "word" else "words"} of yours, plus apps, memories and your messages", onClick = { bubbles.snackbar("Open Mind › Vocabulary") })
         RowDivider()
         SwitchRow("Learn words from my chats", settings.sttLearnFromChats, { v -> Graph.settings.update { it.copy(sttLearnFromChats = v) } }, subtitle = "Keeps names you type often, not the messages")
         RowDivider()
