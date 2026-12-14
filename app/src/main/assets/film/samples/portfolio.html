@@ -1,0 +1,104 @@
+<!-- name: Portfolio | emoji: 📈 | height: 400 | refresh: 15m -->
+<f-stack gap="12" anim="rise" stagger="40">
+  <f-row justify="between" align="start">
+    <f-hero label="Portfolio" bind="total" format="currency" delta="{dayPct}" sub="today"></f-hero>
+    <f-icon-button icon="plus" label="Add holding" on-tap="add()"></f-icon-button>
+  </f-row>
+
+  <f-skeleton kind="chart" height="180" show="{!history.length && loading}"></f-skeleton>
+  <f-chart show="{history.length}" data="history" x="t" y="value" bind-type="type" bind-range="range"
+           types="area,line,bar" ranges="1W,1M,3M,1Y" height="180" format="currency"></f-chart>
+
+  <f-banner tone="bad" show="{error}" title="Couldn't refresh prices" text="Showing the last saved values." action="Retry" on-action="Fitz.refresh()"></f-banner>
+
+  <f-section title="Holdings" sub="{holdings.length} positions · swipe to remove">
+    <f-list each="h in holdings" key="symbol" empty="No holdings yet">
+      <f-item avatar="{h.symbol}" title="{h.symbol}" sub="{h.shares} sh · {Film.fmt(h.price, 'currency')}"
+              trailing="{Film.fmt(h.value, 'currency')}" trailing-sub="{Film.fmt(h.chg, 'percent', {signed: true})}"
+              swipe="Remove:bad" on-swipe="remove(h.symbol)" pressable on-tap="focus(h.symbol)"></f-item>
+    </f-list>
+  </f-section>
+
+  <f-row justify="between">
+    <f-refresh></f-refresh>
+    <f-button variant="ghost" size="s" icon="sparkle" on-tap="explain()">Explain today</f-button>
+  </f-row>
+</f-stack>
+
+<script>
+const DEFAULT = (Fitz.params && Fitz.params.holdings) || [
+  { symbol: 'AAPL', shares: 10 }, { symbol: 'NVDA', shares: 6 }, { symbol: 'MSFT', shares: 4 },
+];
+const RQ = { '1W': ['5d', '30m'], '1M': ['1mo', '1d'], '3M': ['3mo', '1d'], '1Y': ['1y', '1d'] };
+const s = Film.store(
+  { holdings: DEFAULT.map(h => ({ ...h, price: 0, value: 0, chg: 0 })), total: 0, dayPct: 0, history: [], range: '1M', type: 'area', loading: false, error: false },
+  { persist: ['holdings', 'total', 'dayPct', 'history', 'range', 'type'] }
+);
+
+async function loadQuotes() {
+  const q = await Fitz.stocks.quote(s.holdings.map(h => h.symbol));
+  const by = Object.fromEntries(q.map(x => [x.symbol, x]));
+  let total = 0, prev = 0;
+  const rows = s.holdings.map(h => {
+    const x = by[h.symbol]; if (!x) return h;
+    const value = x.price * h.shares; total += value; prev += (x.price - x.change) * h.shares;
+    return { ...h, price: x.price, value, chg: x.changePct };
+  });
+  Film.flip(() => { s.holdings = rows.sort((a, b) => b.value - a.value); });
+  s.total = total; s.dayPct = prev ? (total / prev - 1) * 100 : 0;
+}
+
+async function loadHistory() {
+  const [range, interval] = RQ[s.range] || RQ['1M'];
+  const all = await Promise.all(s.holdings.map(h => Fitz.stocks.history(h.symbol, { range, interval }).then(r => ({ h, c: r.candles }))));
+  const n = Math.min(...all.map(a => a.c.length)); if (!isFinite(n) || n < 2) return;
+  s.history = Array.from({ length: n }, (_, i) => ({
+    t: all[0].c[all[0].c.length - n + i].t,
+    value: all.reduce((sum, a) => sum + a.c[a.c.length - n + i].c * a.h.shares, 0),
+  }));
+}
+
+Fitz.onRefresh(async () => {
+  if (Fitz.input && Array.isArray(Fitz.input.holdings)) s.holdings = Fitz.input.holdings;
+  s.loading = true; s.error = false;
+  try { await loadQuotes(); await loadHistory(); }
+  catch (e) { s.error = true; Fitz.log('refresh failed', e.message); }
+  finally { s.loading = false; }
+});
+let lastRange = s.range;
+Film.on('store', keys => { if (keys.includes('range') && s.range !== lastRange) { lastRange = s.range; loadHistory().catch(() => { s.error = true; }); } });
+
+async function add() {
+  const v = await Film.prompt('Add a holding', { placeholder: 'TSLA 3', ok: 'Add' });
+  const m = /^\s*([A-Za-z.\-]{1,10})\s+([\d.]+)\s*$/.exec(v || '');
+  if (!m) { if (v) Film.toast('Use “SYMBOL shares”, like TSLA 3', { tone: 'warn' }); return; }
+  const sym = m[1].toUpperCase();
+  if (s.holdings.some(h => h.symbol === sym)) { Film.toast(sym + ' is already here'); return; }
+  s.holdings = [...s.holdings, { symbol: sym, shares: +m[2], price: 0, value: 0, chg: 0 }];
+  Fitz.ui.haptic('confirm');
+  Fitz.refresh();
+}
+
+function remove(sym) {
+  const before = s.holdings;
+  s.holdings = before.filter(h => h.symbol !== sym);
+  Film.toast('Removed ' + sym, { action: 'Undo', onAction: () => { s.holdings = before; } });
+}
+
+function focus(sym) {
+  Film.sheet({ title: sym, content: `<f-stack gap="12"><f-chart source="stock:${sym}" types="line,area,candle" ranges="1D,1W,1M,1Y,5Y" height="220"></f-chart><f-news symbol="${sym}" limit="4"></f-news></f-stack>` });
+}
+
+async function explain() {
+  const cached = await Fitz.state.get('explain');
+  const today = new Date().toDateString();
+  if (cached && cached.day === today) { Film.sheet({ title: 'Today', content: `<f-md>${cached.text.replace(/</g, '&lt;')}</f-md>` }); return; }
+  Film.toast('Asking Fitz…');
+  try {
+    const text = await Fitz.ask('In 3 short bullet points, explain today\'s move of this portfolio. Holdings: ' +
+      JSON.stringify(s.holdings.map(h => ({ symbol: h.symbol, dayPct: +h.chg.toFixed(2), value: Math.round(h.value) }))));
+    Fitz.state.set('explain', { day: today, text });
+    Film.sheet({ title: 'Today', content: `<f-md>${text.replace(/</g, '&lt;')}</f-md>` });
+  } catch (e) { Film.toast('Couldn’t get an explanation', { tone: 'bad' }); }
+}
+</script>

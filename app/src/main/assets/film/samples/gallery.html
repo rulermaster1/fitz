@@ -1,0 +1,145 @@
+<!-- name: Kit gallery | emoji: 🎞️ | height: 420 -->
+<f-stack gap="16" anim="rise" stagger="40">
+  <f-row justify="between">
+    <h2>Film Kit</h2>
+    <f-segmented small bind="theme" options="film:Film,ledger:Ledger,paper:Paper,arcade:Arcade"></f-segmented>
+  </f-row>
+
+  <f-tabs bind="tab">
+    <f-tab label="Content" value="content">
+      <f-stack gap="12">
+        <f-hero label="Net worth" bind="worth" format="currency" delta="{worthDelta}" sub="vs last week"></f-hero>
+        <f-grid cols="2">
+          <f-stat label="Steps" value="{steps}" format="int" delta="4.2" spark="3,5,4,6,8,7,9"></f-stat>
+          <f-stat label="Sleep" value="7.4" suffix=" h" delta="-1.1" spark="8,7.5,7,7.8,6.9,7.1,7.4"></f-stat>
+        </f-grid>
+        <f-card pressable on-tap="Film.jelly($event.currentTarget)">
+          <f-row justify="between">
+            <f-stack gap="2"><b>Tap me</b><small>f-card pressable · Squish + jelly</small></f-stack>
+            <f-badge tone="ok" dot>Live</f-badge>
+          </f-row>
+        </f-card>
+        <f-section title="List" action="Shuffle" on-action="shuffle()">
+          <f-list each="p in people" key="name">
+            <f-item avatar="{p.name}" title="{p.name}" sub="{p.role}" trailing="{p.score}" trailing-sub="{p.delta}" swipe="Archive, Delete:bad" on-swipe="Film.toast($event.detail.action + ' ' + p.name)"></f-item>
+          </f-list>
+        </f-section>
+        <f-kv label="Plan" value="Pro"></f-kv>
+        <f-kv label="Renews" value="Mar 4, 2027"></f-kv>
+        <f-row wrap gap="8"><f-chip icon="star" selected>Selected</f-chip><f-chip toggle>Toggle me</f-chip><f-chip tone="warn">Warn</f-chip><f-badge tone="bad">3 alerts</f-badge><f-avatar name="Dana Ruiz"></f-avatar></f-row>
+        <f-banner tone="warn" title="Rain after 4 pm" text="Take an umbrella." action="Got it" on-action="Film.toast('Noted')"></f-banner>
+        <f-timeline>
+          <f-item done title="Ordered" sub="Mon 9:12"></f-item>
+          <f-item done title="Shipped" sub="Tue 14:40"></f-item>
+          <f-item title="Out for delivery" sub="Today"></f-item>
+        </f-timeline>
+        <f-news headline="Chipmakers rally as demand outlook brightens" source="Reuters" age="{Date.now() - 7200000}"></f-news>
+        <f-md>
+          **Markdown** with `code`, *emphasis* and lists:
+          - one
+          - two
+        </f-md>
+        <f-code>const s = Film.store({ n: 0 });
+s.n++; // bindings update</f-code>
+        <f-ticker items="NVDA:2.4, AAPL:-0.6, MSFT:1.1, TSLA:-3.2, AMZN:0.8"></f-ticker>
+        <f-table sortable data="people" columns="name:Name, score:Score:num, delta:Δ:text"></f-table>
+        <f-empty title="Nothing saved" sub="Kept items show up here." action="Add one" on-action="Film.confetti()"></f-empty>
+        <f-skeleton kind="list" lines="2"></f-skeleton>
+        <f-loader size="48"></f-loader>
+      </f-stack>
+    </f-tab>
+
+    <f-tab label="Inputs" value="inputs">
+      <f-stack gap="12">
+        <f-row wrap gap="8">
+          <f-button on-tap="busy()" loading="{saving}">Save</f-button>
+          <f-button variant="soft" icon="sparkle">Soft</f-button>
+          <f-button variant="ghost">Ghost</f-button>
+          <f-button variant="danger" on-tap="confirmDelete()">Delete</f-button>
+          <f-icon-button icon="share" on-tap="Fitz.ui.share({text: 'From Film Kit'})"></f-icon-button>
+        </f-row>
+        <f-segmented bind="unit" options="c:Celsius,f:Fahrenheit"></f-segmented>
+        <f-toggle bind="notify" label="Notify me" sub="When the price moves 5 %"></f-toggle>
+        <f-check bind="agree" label="Remember this choice"></f-check>
+        <f-row gap="16"><f-radio name="size" value="s" bind="size" label="Small"></f-radio><f-radio name="size" value="m" bind="size" label="Medium"></f-radio><f-radio name="size" value="l" bind="size" label="Large"></f-radio></f-row>
+        <f-slider bind="volume" label="Volume" min="0" max="100" step="5" format="int" suffix="%"></f-slider>
+        <f-row justify="between"><span>Guests</span><f-stepper bind="guests" min="1" max="12"></f-stepper></f-row>
+        <f-input bind="name" label="Name" placeholder="Your name" error="{name.length > 20 ? 'Keep it under 20 characters' : ''}"></f-input>
+        <f-textarea bind="note" label="Note" placeholder="Anything else?"></f-textarea>
+        <f-search bind="query" placeholder="Search people"></f-search>
+        <small text="Matches: {people.filter(p => p.name.toLowerCase().includes(query.toLowerCase())).map(p => p.name).join(', ') || 'none'}"></small>
+        <f-select bind="city" label="City" options="nyc:New York,lon:London,tok:Tokyo,par:Paris"></f-select>
+        <f-date bind="day" label="Date"></f-date>
+        <f-ask placeholder="Ask about these settings" system="Answer in one sentence."></f-ask>
+        <p text="Hello {name || 'there'} · {unit === 'c' ? '21 °C' : '70 °F'} · {guests} guests · {city} · {day || 'no date'}"></p>
+      </f-stack>
+    </f-tab>
+
+    <f-tab label="Charts" value="charts">
+      <f-stack gap="16">
+        <f-chart source="stock:NVDA" types="line,area,candle" ranges="1D,1W,1M,1Y,5Y" height="200"></f-chart>
+        <f-divider label="Bound data"></f-divider>
+        <f-chart data="sales" x="month" y="revenue,cost" labels="Revenue,Cost" bind-type="chartType" height="180" legend></f-chart>
+        <f-chart-type bind="chartType" options="bar,line,area"></f-chart-type>
+        <f-row gap="8"><f-button size="s" variant="soft" on-tap="reroll()">New data</f-button><small>Charts morph, never redraw from blank.</small></f-row>
+        <f-divider label="Donut"></f-divider>
+        <f-chart type="donut" data="spend" x="cat" y="amount" format="currency" height="200"></f-chart>
+        <f-divider label="Spark"></f-divider>
+        <f-chart type="spark" data="sparkRows" height="44"></f-chart>
+      </f-stack>
+    </f-tab>
+
+    <f-tab label="Motion" value="motion">
+      <f-stack gap="12">
+        <f-grid cols="3">
+          <f-button variant="soft" on-tap="Film.shake(box)">Shake</f-button>
+          <f-button variant="soft" on-tap="Film.pulse(box)">Pulse</f-button>
+          <f-button variant="soft" on-tap="Film.jelly(box)">Jelly</f-button>
+          <f-button variant="soft" on-tap="Film.spring(box, {x: [0, 0], rotate: [-12, 0]}, 'bounce')">Spring</f-button>
+          <f-button variant="soft" on-tap="Film.confetti(box)">Confetti</f-button>
+          <f-button variant="soft" on-tap="Film.count(counter, Math.round(Math.random() * 10000))">Count</f-button>
+        </f-grid>
+        <f-card id="box" glow><f-row justify="between"><b>Animate me</b><f-number id="counter" value="1234" mono></f-number></f-row></f-card>
+        <f-progress kind="bar" value="{volume}" label="Volume"></f-progress>
+        <f-row justify="around"><f-progress kind="ring" value="{volume}"></f-progress><f-progress kind="beads" max="8" value="{guests > 8 ? 8 : guests}"></f-progress></f-row>
+        <f-row justify="between"><span>Countdown</span><f-countdown seconds="90"></f-countdown></f-row>
+        <f-stack gap="8" anim="slide-l" stagger="60" on="view">
+          <f-card>Slides in on view (stagger 60)</f-card>
+          <f-card>Second</f-card>
+          <f-card anim="pop">Third pops</f-card>
+        </f-stack>
+        <f-button variant="ghost" on-tap="openSheet = true">Open sheet</f-button>
+        <f-sheet bind="openSheet" title="A kit-drawn sheet">
+          <p>Drag the handle down, or tap outside.</p>
+          <f-button full on-tap="openSheet = false">Done</f-button>
+        </f-sheet>
+      </f-stack>
+    </f-tab>
+  </f-tabs>
+</f-stack>
+
+<script>
+const s = Film.store({
+  tab: 'content', theme: Film.theme().name, worth: 182450.32, worthDelta: 1.84, steps: 8421,
+  people: [
+    { name: 'Dana Ruiz', role: 'Design', score: 92, delta: '+4' },
+    { name: 'Kai Moreno', role: 'Eng', score: 87, delta: '-2' },
+    { name: 'Ari Chen', role: 'PM', score: 78, delta: '+1' },
+  ],
+  saving: false, unit: 'c', notify: true, agree: false, size: 'm', volume: 60, guests: 2, name: '', note: '', query: '', city: 'lon', day: '',
+  chartType: 'bar', sales: [], spend: [
+    { cat: 'Rent', amount: 1800 }, { cat: 'Food', amount: 620 }, { cat: 'Travel', amount: 340 }, { cat: 'Fun', amount: 210 },
+  ], sparkRows: [5, 7, 6, 9, 8, 11, 10, 13], openSheet: false,
+}, { persist: ['tab', 'theme', 'unit', 'notify', 'volume'] });
+
+const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'];
+function reroll() { s.sales = months.map(m => ({ month: m, revenue: 40 + Math.round(Math.random() * 60), cost: 20 + Math.round(Math.random() * 40) })); }
+reroll();
+
+Film.on('store', keys => { if (keys.includes('theme')) Film.theme(s.theme); });
+if (s.theme) Film.theme(s.theme);
+
+function shuffle() { Film.flip(() => { s.people = [...s.people].sort(() => Math.random() - 0.5); }); }
+async function busy() { s.saving = true; await new Promise(r => setTimeout(r, 1200)); s.saving = false; Film.toast('Saved', { tone: 'ok' }); }
+async function confirmDelete() { if (await Film.confirm('Delete everything?', 'This cannot be undone.', { ok: 'Delete', danger: true })) Film.toast('Deleted', { tone: 'bad', action: 'Undo', onAction: () => Film.toast('Restored') }); }
+</script>

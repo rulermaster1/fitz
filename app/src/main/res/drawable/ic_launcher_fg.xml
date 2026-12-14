@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launcher foreground: the brand bow (drawable/fitz_bow) scaled to 0.78 so its corners stay inside a circle mask. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/fitz_bow" android:inset="11%"/>

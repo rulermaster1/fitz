@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Notification / status-bar / QS glyph (24 dp, one colour): the wing + knot silhouettes from values/fitz_bow.xml
+  (single source), no internal detail, drawn at 1.25× so the bow fills the glyph. The knot is a ring: everything is
+  clipped away around a hole (@string/bow_knot_cutout), so it stays readable at tiny sizes.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="108" android:viewportHeight="108">
+    <group android:pivotX="54" android:pivotY="54" android:scaleX="1.25" android:scaleY="1.25">
+        <clip-path android:pathData="@string/bow_knot_cutout"/>
+        <path android:fillColor="#FFFFFFFF" android:pathData="@string/bow_wing_l"/>
+        <path android:fillColor="#FFFFFFFF" android:pathData="@string/bow_wing_r"/>
+        <path android:fillColor="#FFFFFFFF" android:pathData="@string/bow_knot"/>
+    </group>
+</vector>

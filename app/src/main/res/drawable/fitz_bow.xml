@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fitz bow tie on navy (gold wings, brass shade, cream knot). Geometry: values/fitz_bow.xml (single source). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FFC93C" android:pathData="@string/bow_wing_l"/>
+    <path android:fillColor="#FFC93C" android:pathData="@string/bow_wing_r"/>
+    <path android:fillColor="#D4A933" android:pathData="@string/bow_shade_l"/>
+    <path android:fillColor="#D4A933" android:pathData="@string/bow_shade_r"/>
+    <path android:strokeColor="#A87C12" android:strokeWidth="2.2" android:strokeLineCap="round" android:pathData="@string/bow_crease_l"/>
+    <path android:strokeColor="#A87C12" android:strokeWidth="2.2" android:strokeLineCap="round" android:pathData="@string/bow_crease_r"/>
+    <path android:fillColor="#F5E6B8" android:pathData="@string/bow_knot"/>
+    <path android:strokeColor="#D4A933" android:strokeWidth="1.8" android:strokeLineCap="round" android:pathData="@string/bow_band"/>
+</vector>

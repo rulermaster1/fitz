@@ -1,0 +1,12 @@
+<resources>
+    <string name="app_name">Fitz</string>
+    <string name="accessibility_summary">Lets Fitz see the screen and use apps for you.</string>
+    <string name="accessibility_description">Fitz is an AI assistant that operates your phone on your behalf. It reads what is on screen and performs taps, swipes and typing only while carrying out a task you asked for. Screen content is sent only to the AI provider you configured.</string>
+    <string name="channel_tasks">Running tasks</string>
+    <string name="channel_results">Results</string>
+    <string name="tile_subtitle">Tap to ask</string>
+    <string name="channel_working">Working</string>
+    <string name="channel_needs_you">Needs you</string>
+    <string name="channel_scheduled">Scheduled</string>
+    <string name="tagline">Hold. Ask. Handled.</string>
+</resources>

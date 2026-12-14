@@ -1,0 +1,6 @@
+-keepattributes *Annotation*, InnerClasses, Signature
+-keep,includedescriptorclasses class io.github.rulermaster1.fitz.**$$serializer { *; }
+-keepclassmembers class io.github.rulermaster1.fitz.** { *** Companion; }
+-keepclasseswithmembers class io.github.rulermaster1.fitz.** { kotlinx.serialization.KSerializer serializer(...); }
+-keepclassmembers class * { @android.webkit.JavascriptInterface <methods>; }
+-dontwarn org.jspecify.**

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 240" width="960" height="240" role="img" aria-label="Fitz: Hold. Ask. Handled.">
+  <!-- README banner. Bow geometry mirrors app/src/main/res/values/fitz_bow.xml (single source, DESIGN §13). -->
+  <rect width="960" height="240" rx="28" fill="#16213E"/>
+  <g transform="translate(150 120) scale(2.3) translate(-54 -54)">
+    <path fill="#FFC93C" d="M50 49C41 41 31 35 24 35c-4 0-6 3-6 7v24c0 4 2 7 6 7 7 0 17-6 26-14z"/><path fill="#FFC93C" d="M58 49C67 41 77 35 84 35c4 0 6 3 6 7v24c0 4-2 7-6 7-7 0-17-6-26-14z"/>
+    <path fill="#D4A933" d="M50 49.5C46.5 47 43 46.4 40.6 47.4Q37.6 54 40.6 60.6C43 61.6 46.5 61 50 58.5z"/><path fill="#D4A933" d="M58 49.5C61.5 47 65 46.4 67.4 47.4Q70.4 54 67.4 60.6C65 61.6 61.5 61 58 58.5z"/>
+    <path fill="none" stroke="#A87C12" stroke-width="2.2" stroke-linecap="round" d="M47 51C39 46 31 42 24 41M47 57C39 62 31 66 24 67 M61 51C69 46 77 42 84 41M61 57C69 62 77 66 84 67"/>
+    <path fill="#F5E6B8" d="M51 43H57A6 6 0 0 1 63 49V59A6 6 0 0 1 57 65H51A6 6 0 0 1 45 59V49A6 6 0 0 1 51 43z"/>
+    <path fill="none" stroke="#D4A933" stroke-width="1.8" stroke-linecap="round" d="M48.5 48c2-1.6 9-1.6 11 0M48.5 60c2 1.6 9 1.6 11 0"/>
+  </g>
+  <text x="262" y="132" fill="#F5F1E6" font-family="Fraunces, Georgia, 'Times New Roman', serif" font-weight="600" font-size="92" letter-spacing="-1">fitz</text>
+  <text x="266" y="178" fill="#BFC3D4" font-family="Figtree, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="500" font-size="28">Hold. Ask. <tspan fill="#FFC93C">Handled.</tspan></text>
+</svg>
