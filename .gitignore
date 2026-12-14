@@ -24,3 +24,6 @@ keystore.properties
 .env
 .env.*
 google-services.json
+
+# Release script output
+dist/
