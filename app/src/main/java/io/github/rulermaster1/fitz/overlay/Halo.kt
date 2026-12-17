@@ -228,7 +228,10 @@ internal fun HaloLayer(m: OverlayModel) {
         },
     )
     LaunchedEffect(fps) {
-        if (fps == 0) return@LaunchedEffect
+        // Snapshot the tier: `fps` is a State delegate and can drop to 0 before this effect is cancelled and
+        // relaunched, which used to divide by zero on the main thread (issues #2, #4).
+        val tier = fps
+        if (tier <= 0) return@LaunchedEffect
         var last = 0L
         while (isActive) {
             withFrameNanos { now ->
@@ -247,7 +250,7 @@ internal fun HaloLayer(m: OverlayModel) {
                 }
                 if (m.touches.isNotEmpty()) m.touches.removeAll { (now - it.startNanos) > 1_200_000_000L }
             }
-            if (fps < 60) delay((1000L / fps) - 12L)
+            if (tier < 60) delay(((1000L / tier) - 12L).coerceAtLeast(0L))
         }
     }
 

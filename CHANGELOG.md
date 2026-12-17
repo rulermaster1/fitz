@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.9.2
+
+- Fixed a crash (divide by zero in the edge glow) that could stop Fitz and its accessibility service (#2, #4).
+- Side key: when Android starts Fitz cold, Fitz now waits for its accessibility service instead of opening settings;
+  if the service was stopped, Fitz says so and how to restart it (#6).
+- Fixed runs failing with HTTP 400 when a failed step had a screenshot attached (#3, #5).
+- Step limit: default raised to 150, "Keep going?" can extend the budget repeatedly, and a new "No step limit"
+  setting lets runs continue until done (loop protection still applies) (#1).
+- CI: use the runner's Android SDK.
+
 ## 0.9.1
 
 - Fewer permissions so Google Play Protect is less likely to block installs: removed the app-install permission and

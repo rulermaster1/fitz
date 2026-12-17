@@ -77,7 +77,10 @@ class SettingsStore(ctx: Context, scope: CoroutineScope) {
 
     init {
         // settings.json is written with encodeDefaults, so old defaults persist: migrate them explicitly.
-        if (s.value.settingsVersion < 2) s.update { it.copy(haptics = false, settingsVersion = Settings.CURRENT_VERSION) }
+        if (s.value.settingsVersion < 2) s.update { it.copy(haptics = false) }
+        // v3: the default step budget went from 60 to 150 (issue #1); keep a value the user changed.
+        if (s.value.settingsVersion < 3) s.update { if (it.maxSteps == 60) it.copy(maxSteps = 150) else it }
+        if (s.value.settingsVersion < Settings.CURRENT_VERSION) s.update { it.copy(settingsVersion = Settings.CURRENT_VERSION) }
     }
 }
 

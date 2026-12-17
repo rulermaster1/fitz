@@ -72,7 +72,8 @@ data class Settings(
     val backgroundModel: String? = null,
     /** Send screenshots to vision-capable models in addition to the tree. */
     val vision: Boolean = true,
-    val maxSteps: Int = 60,
+    /** Steps per run before asking "Keep going?"; 0 = no limit. */
+    val maxSteps: Int = 150,
     val leash: Leash = Leash.ASK_RISKY,
     /** Keyed by package name. */
     val appPolicies: Map<String, AppPolicy> = emptyMap(),
@@ -142,7 +143,7 @@ data class Settings(
     /** Schema/migration version. Missing in old files (0); [SettingsStore] migrates to [CURRENT_VERSION]. */
     val settingsVersion: Int = 0,
 ) {
-    companion object { const val CURRENT_VERSION = 2 }
+    companion object { const val CURRENT_VERSION = 3 }
 
     fun configFor(p: ProviderId): ProviderConfig = providers[p] ?: ProviderConfig()
     val model: String get() = configFor(provider).model ?: provider.defaultModel

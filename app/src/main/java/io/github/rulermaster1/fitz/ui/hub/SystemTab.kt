@@ -166,8 +166,16 @@ fun SystemTab() {
                 RowDivider()
                 SwitchRow("Pause when I touch", settings.pauseOnTouch, { v -> Graph.settings.update { it.copy(pauseOnTouch = v) } }, subtitle = "Touching the screen mid-run pauses Fitz")
                 RowDivider()
-                SettingRow("Max steps per run", subtitle = "Asks to keep going at 80 %") {
-                    Stepper(settings.maxSteps, { v -> Graph.settings.update { it.copy(maxSteps = v) } }, 10..300, 10, label = "max steps")
+                SwitchRow(
+                    "No step limit", settings.maxSteps <= 0,
+                    { v -> Graph.settings.update { it.copy(maxSteps = if (v) 0 else 150) } },
+                    subtitle = "Work until the task is done. Fitz still stops if it keeps failing.",
+                )
+                if (settings.maxSteps > 0) {
+                    RowDivider()
+                    SettingRow("Steps before asking", subtitle = "Asks “Keep going?” when the budget runs low") {
+                        Stepper(settings.maxSteps, { v -> Graph.settings.update { it.copy(maxSteps = v) } }, 20..500, 10, label = "max steps")
+                    }
                 }
             }
         }

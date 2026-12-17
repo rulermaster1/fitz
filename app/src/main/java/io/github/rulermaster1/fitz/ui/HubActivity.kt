@@ -1,5 +1,10 @@
 package io.github.rulermaster1.fitz.ui
 
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import android.os.SystemClock
+
 import android.app.Activity
 import android.content.Intent
 import android.graphics.drawable.ColorDrawable
@@ -56,6 +61,44 @@ class HubActivity : ComponentActivity() {
             finishQuietly()
             return
         }
+        if (savedInstanceState == null && isPlainSummon(intent) && Graph.settings.value.onboarded && serviceEnabledInSettings()) {
+            // Cold start from the side key: Android starts this Activity before it has re-bound the accessibility
+            // service. Wait briefly for it instead of falling back to the Hub (issue #6).
+            lifecycleScope.launch {
+                val deadline = SystemClock.uptimeMillis() + 2500
+                while (SystemClock.uptimeMillis() < deadline && (!Graph.accessibilityRunning || Graph.overlay == null)) delay(100)
+                if (trySummon(intent)) { finishQuietly(); return@launch }
+                showServiceStopped()
+            }
+            return
+        }
+        showHub()
+        nav.apply(intent)
+    }
+
+    private fun isPlainSummon(i: Intent?): Boolean {
+        if (i == null || i.getBooleanExtra(EXTRA_OPEN_HUB, false)) return false
+        val a = i.action
+        return a == null || a == Intent.ACTION_MAIN || a == Intent.ACTION_ASSIST || a == ACTION_SUMMON
+    }
+
+    /** The user enabled Fitz in Accessibility settings (it may still not be bound, e.g. after a crash). */
+    private fun serviceEnabledInSettings(): Boolean = runCatching {
+        val enabled = android.provider.Settings.Secure.getString(contentResolver, android.provider.Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES).orEmpty()
+        enabled.split(':').any { it.startsWith("$packageName/") }
+    }.getOrDefault(false)
+
+    /**
+     * Enabled but not running: Android stops an accessibility service after its app crashes and keeps it stopped
+     * until it is toggled or the phone restarts. Explain that instead of silently showing settings.
+     */
+    private fun showServiceStopped() {
+        android.widget.Toast.makeText(
+            this,
+            "Fitz's accessibility service stopped. Turn Fitz off and on in Accessibility settings to summon it again.",
+            android.widget.Toast.LENGTH_LONG,
+        ).show()
+        intent.putExtra(EXTRA_OPEN_HUB, true).putExtra(EXTRA_TAB, "system")
         showHub()
         nav.apply(intent)
     }

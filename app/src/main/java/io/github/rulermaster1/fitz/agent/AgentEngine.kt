@@ -763,7 +763,10 @@ $instructions
         conv += currentTurn(run, rc, fg)
         mergeRoles(conv)
 
-        var maxSteps = settings.maxSteps.coerceAtLeast(5)
+        // maxSteps 0 = no limit (issue #1): loop protection (repeated failures → Stuck) and a high safety cap remain.
+        val unlimited = settings.maxSteps <= 0
+        val budgetUnit = if (unlimited) 0 else settings.maxSteps.coerceAtLeast(10)
+        var maxSteps = if (unlimited) SAFETY_CAP else budgetUnit
         var askedBudget = false
         var wrapUp = false
         var finalCall = false
@@ -775,13 +778,15 @@ $instructions
             if (++turns > maxSteps + 15) throw StuckException("Ran too many turns without finishing")
             val steps = run.actions.size
             // Step budget (§3.4: at 80 % ask "Keep going?").
-            if (!askedBudget && steps >= (maxSteps * 0.8).toInt()) {
+            if (!unlimited && !askedBudget && steps >= (maxSteps * 0.8).toInt()) {
                 askedBudget = true
                 val keep = if (req.background) null else ask(
                     run, UserPrompt(newId(), PromptKind.CONFIRM, "Keep going?", preview = "$steps of $maxSteps steps used", confirmLabel = "Keep going", declineLabel = "Wrap up", risk = RiskLevel.SAFE, timeoutSec = 60),
                 )
                 if (keep == "yes" || keep == "always") {
-                    maxSteps += settings.maxSteps.coerceAtLeast(10) / 2
+                    // Each yes adds a full budget and asks again next time it runs low.
+                    maxSteps += budgetUnit
+                    askedBudget = false
                     mutate(run) { it.copy(maxSteps = maxSteps) }
                 } else {
                     wrapUp = true
@@ -1541,6 +1546,8 @@ ${if (mapPath.isNotBlank()) "Screens and controls passed (structural):\n$mapPath
 
     private companion object {
         const val CHAT_OPEN = "chat open"
+        /** Absolute ceiling for "no limit" runs; a runaway loop still ends. */
+        const val SAFETY_CAP = 1000
         /** Non-Acting tools whose success hints at a do-and-leave run. */
         val OUTCOME_HINT_TOOLS = setOf("set_timer", "set_alarm", "open_url", "open_app")
         /** Background prompts wait at least this long for a notification answer before parking (DESIGN §3.9). */

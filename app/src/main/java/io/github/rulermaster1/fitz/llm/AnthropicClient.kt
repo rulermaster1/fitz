@@ -149,9 +149,22 @@ class AnthropicClient(
         val merged = mergeConsecutive(messages)
         val encoded = merged.mapNotNull { m ->
             val blocks = if (m.role == LlmRole.USER) {
-                // tool_result blocks must lead the user turn.
+                // tool_result blocks must lead the user turn. The API rejects an error tool_result that contains
+                // anything but text (issues #3, #5), so images from failed tools move after the results.
                 val (results, rest) = m.blocks.partition { it is Block.ToolResult }
-                results + rest
+                val movedImages = ArrayList<Block>()
+                val cleaned = results.map { r ->
+                    r as Block.ToolResult
+                    if (r.isError && r.content.any { it !is Block.Text }) {
+                        val imgs = r.content.filterIsInstance<Block.Image>()
+                        if (imgs.isNotEmpty()) {
+                            movedImages += Block.Text("Screenshot from the failed ${r.name} call:")
+                            movedImages += imgs
+                        }
+                        r.copy(content = r.content.filterIsInstance<Block.Text>())
+                    } else r
+                }
+                cleaned + movedImages + rest
             } else m.blocks
             val content = blocks.mapNotNull { encodeBlock(it, m.role) }
             if (content.isEmpty()) null else m.role to content
